@@ -7,6 +7,11 @@
 <br/>
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=16&duration=2500&pause=800&color=FFA07A&center=true&vCenter=true&random=false&width=500&lines=Rythamo+%E2%80%A2+Portfolio+|+File+Janitor+|+Studio+|+ShipGraph" alt="Projects" />
+<br/><br/>
+<a href="https://raw.githubusercontent.com/Rythamo8055/Rythamo8055/main/resume.pdf" target="_blank">
+  <img src="https://img.shields.io/badge/%F0%9F%93%84%20Resume-Download%20PDF%20(ATS%20Verified)-blue?style=for-the-badge&logo=googledocs&logoColor=white" alt="Download Resume"/>
+</a>
+<br/>
 
 <br/>
 
@@ -162,6 +167,9 @@ Philosophy             ->  Research-first, code-second. Data-driven decisions.
 
 <div align="center">
   
+<a href="https://raw.githubusercontent.com/Rythamo8055/Rythamo8055/main/resume.pdf" target="_blank">
+  <img src="https://img.shields.io/badge/Resume-PDF-red?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="Resume"/>
+</a>
 <a href="https://linkedin.com/in/vishnu-vardhan8055" target="_blank">
   <img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/>
 </a>
