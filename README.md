@@ -64,9 +64,9 @@ const rythamo = {
 
 | Project | What | Link |
 |:---|:---|:---|
-| **Rythamo Portfolio** | AI Engineer & Fullstack Developer portfolio | [vishnuvardhanm.vercel.app](https://vishnuvardhanm.vercel.app) |
+| **Rythamo Portfolio** | AI Engineer & Fullstack Developer portfolio | [me.rythamo.com](https://me.rythamo.com) |
 | **File Janitor** | Lightest offline duplicate finder - 5-15MB, Tauri + Rust BLAKE3 | [offline-vault.vercel.app](https://offline-vault.vercel.app) |
-| **Rythamo Studio** | Bespoke design & engineering studio | [rythamofreelance.vercel.app](https://rythamofreelance.vercel.app) |
+| **Rythamo Studio** | Bespoke design & engineering studio | [rythamo.com](https://rythamo.com) |
 | **ShipGraph** | Delivery graph explorer - who shipped what, who fixed what | [shipgraph.rythamo.qzz.io](https://shipgraph.rythamo.qzz.io) |
 | **Classic Cafe** | Premium coffee ordering with 3D UI | [cafe8055.vercel.app](https://cafe8055.vercel.app) |
 
