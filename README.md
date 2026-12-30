@@ -4,17 +4,13 @@
   <img src="./cards/banner-light.svg" alt="Rythamo Studio: Software and App Engineering" width="100%" />
 </picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./cards/neofetch-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./cards/neofetch-light.svg" />
-  <img src="./cards/neofetch-light.svg" alt="Vishnu Vardhan M (Rythamo8055) terminal neofetch stats" width="100%" />
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./cards/stats-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./cards/stats-light.svg" />
-  <img src="./cards/stats-light.svg" alt="Rythamo8055 live GitHub stats tiles" width="100%" />
-</picture>
+<a href="mailto:vishnuvardhanthe8055@gmail.com?subject=Project%20or%20Audit%20Inquiry">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./cards/cta-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./cards/cta-light.svg" />
+    <img src="./cards/cta-light.svg" alt="Contact Vishnu Vardhan M at Rythamo Studio" width="100%" />
+  </picture>
+</a>
 
 <br />
 
