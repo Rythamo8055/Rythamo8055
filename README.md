@@ -10,6 +10,12 @@
   <img src="./cards/neofetch-light.svg" alt="Vishnu Vardhan M (Rythamo8055) terminal neofetch stats" width="100%" />
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./cards/stats-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./cards/stats-light.svg" />
+  <img src="./cards/stats-light.svg" alt="Rythamo8055 live GitHub stats tiles" width="100%" />
+</picture>
+
 <br />
 
 I run **[Rythamo Studio](https://rythamo.com)**. We cut runaway LLM and SaaS bills and lock down agent tool permissions on accounts our clients own. Outside client audits and migrations, I build Flutter apps for Google Play and small C/Rust desktop tools.
