@@ -2,11 +2,11 @@
 """
 Generate minimal, GitHub-native dual-theme animated SVG assets for Rythamo8055.
 
-Assets produced (6 SVGs total):
-  - cards/banner-{dark,light}.svg   : Real Rythamo >_ STUDIO V2 lockup with animated wavy rhythm line
-  - cards/neofetch-{dark,light}.svg : Minimal dotted-leader neofetch stats card (Andrew6rant x AviVashishta29)
-  - cards/activity-{dark,light}.svg : Animated 53-week contribution calendar + 12-month output bars
+Assets produced (4 SVGs total):
+  - cards/banner-{dark,light}.svg   : Official Rythamo >_ STUDIO V2 lockup with animated wavy rhythm line
+  - cards/neofetch-{dark,light}.svg : Terminal-style neofetch card (ASCII mark + dotted-leader stats)
 
+GitHub's native green contribution graph stays directly below the README (no duplicate heatmap).
 Zero external dependencies (Python 3 stdlib only).
 """
 
@@ -20,7 +20,7 @@ import os
 import re
 import sys
 import urllib.request
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 USERNAME = "Rythamo8055"
@@ -28,52 +28,63 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CARDS_DIR = REPO_ROOT / "cards"
 LOCKUP_SRC = Path(__file__).resolve().parent / "lockup_v2_source.svg"
 
-# Seamless GitHub-native neutrals + surgical Rythamo Studio accents (#2329A8 / #FF9B29)
 THEMES = {
     "dark": {
         "bg": "#0d1117",
-        "surface": "#161b22",
-        "border": "#21262d",
+        "surface": "#0d1117",
+        "bar_bg": "#161b22",
+        "border": "#30363d",
         "fg": "#e6edf3",
         "muted": "#8b949e",
         "dim": "#6e7681",
         "dots": "#30363d",
-        "ink_lockup": "#f2e7e1",   # Khadi cotton lockup ink on dark
-        "wave": "#6b73e8",         # Accessible Royal Indigo wavy rhythm line
-        "accent": "#ff9b29",       # Surgical Saffron (cli chevron, peak, highlights)
-        "key": "#7c84ff",          # Accessible Indigo for neofetch keys
-        "empty": "#161b22",
-        "h1": "#1f2937",
-        "h2": "#2c3468",
-        "h3": "#4752b8",
-        "h4": "#ff9b29",
-        "bar": "#262c36",
-        "bar_peak": "#ff9b29",
+        "ink_lockup": "#f2e7e1",
+        "wave": "#6b73e8",
+        "accent": "#ff9b29",
+        "key": "#7c84ff",
+        "ascii": "#e6edf3",
+        "ascii_accent": "#ff9b29",
+        "dot_win": "#484f58",
+        "swatches": ["#161b22", "#30363d", "#2329a8", "#6b73e8", "#f2e7e1", "#ff9b29"],
     },
     "light": {
         "bg": "#ffffff",
-        "surface": "#f6f8fa",
-        "border": "#e1e4e8",
+        "surface": "#ffffff",
+        "bar_bg": "#f6f8fa",
+        "border": "#d0d7de",
         "fg": "#1f2328",
         "muted": "#59636e",
-        "dim": "#818b98",
+        "dim": "#656d76",
         "dots": "#d0d7de",
-        "ink_lockup": "#2329a8",   # Canonical Royal Indigo lockup ink on light
-        "wave": "#ff9b29",         # Saffron wavy rhythm line
-        "accent": "#2329a8",       # Canonical Royal Indigo
-        "key": "#2329a8",          # Royal Indigo for neofetch keys
-        "empty": "#f0f2f5",
-        "h1": "#dce1f7",
-        "h2": "#9aa4e5",
-        "h3": "#4e59c4",
-        "h4": "#2329a8",
-        "bar": "#e8ecef",
-        "bar_peak": "#2329a8",
+        "ink_lockup": "#2329a8",
+        "wave": "#ff9b29",
+        "accent": "#d97706",
+        "key": "#2329a8",
+        "ascii": "#1f2328",
+        "ascii_accent": "#2329a8",
+        "dot_win": "#afb8c1",
+        "swatches": ["#f6f8fa", "#d0d7de", "#2329a8", "#6b73e8", "#f2e7e1", "#ff9b29"],
     },
 }
 
-FONT_SANS = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 FONT_MONO = "'JetBrains Mono', 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+
+# Clean compact ASCII Rythamo >_ mark (prints row-by-row in the terminal panel)
+ASCII_RY = [
+    "  ▄▄████████▄▄        ",
+    "  █████████████▄      ",
+    "  ███        ▀███     ",
+    "  ███         ███     ",
+    "  ███       ▄███▀     ",
+    "  ████████████▀       ",
+    "  ███   ▀███▄         ",
+    "  ███     ▀███▄   ██  ",
+    "  ███       ▀███▄ ██  ",
+    "  ███         ▀█████  ",
+    "               ▄███▀  ",
+    "           ▄▄████▀    ",
+    "           ▀▀▀        ",
+]
 
 
 def esc(val: object) -> str:
@@ -162,22 +173,12 @@ def compute_streaks(days: list[dict]) -> tuple[int, int]:
     return longest, current
 
 
-def compute_monthly(days: list[dict]) -> list[tuple[str, int]]:
-    buckets: dict[str, int] = defaultdict(int)
-    for d in days:
-        buckets[d["date"][:7]] += d["contributionCount"]
-    ordered = sorted(buckets.items())[-12:]
-    return [(dt.datetime.strptime(ym, "%Y-%m").strftime("%b").upper(), total) for ym, total in ordered]
-
-
 def extract_stats(gql: dict, repos_override: list[dict] | None = None) -> dict:
     user = gql["data"]["user"]
     contrib = user["contributionsCollection"]
     cal = contrib["contributionCalendar"]
-    weeks = cal["weeks"]
-    all_days = [d for w in weeks for d in w["contributionDays"]]
+    all_days = [d for w in cal["weeks"] for d in w["contributionDays"]]
     longest_streak, current_streak = compute_streaks(all_days)
-    monthly = compute_monthly(all_days)
 
     repos = repos_override if repos_override is not None else user["repositories"]["nodes"]
     lang_counts: Counter[str] = Counter()
@@ -211,8 +212,6 @@ def extract_stats(gql: dict, repos_override: list[dict] | None = None) -> dict:
         "longest_streak": longest_streak,
         "current_streak": current_streak,
         "top_langs": [name for name, _ in lang_counts.most_common(4)] or ["TypeScript", "Python", "C", "Dart"],
-        "weeks": weeks,
-        "monthly": monthly,
         "recent_repo": recent_repo,
         "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"),
     }
@@ -227,18 +226,15 @@ def reduced_motion_css() -> str:
 
 
 def render_banner(theme_name: str) -> str:
-    """Real official Rythamo >_ STUDIO V2 lockup with animated squiggly/wavy rhythm line."""
+    """Official Rythamo >_ STUDIO V2 lockup with animated squiggly/wavy rhythm line."""
     t = THEMES[theme_name]
     raw = LOCKUP_SRC.read_text(encoding="utf-8")
-    # Strip outer <svg ...> and </svg>
     inner = re.sub(r"^<svg[^>]*>", "", raw.strip(), count=1)
     inner = re.sub(r"</svg>\s*$", "", inner.strip(), count=1)
 
-    # Recolor base white ink to theme lockup ink
     inner = inner.replace('fill="#FFFFFF"', f'fill="{t["ink_lockup"]}"')
     inner = inner.replace('stroke="#FFFFFF"', f'stroke="{t["ink_lockup"]}"')
 
-    # Accent the squiggly wavy line (#wavy-track) and animate it drawing on
     chevron_col = "#ff9b29"
     inner = re.sub(
         r'(<path id="wavy-track"[^>]*?)stroke="[^"]*"',
@@ -256,26 +252,24 @@ def render_banner(theme_name: str) -> str:
         inner,
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" width="880" height="250" role="img" aria-label="Rythamo Studio — Software and App Engineering">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 246" width="880" height="246" role="img" aria-label="Rythamo Studio: Software and App Engineering">
   <style>
     .wave {{
       stroke-dasharray: 1000;
       stroke-dashoffset: 1000;
-      animation: drawWave 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+      animation: drawWave 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
     }}
     .cursor {{
       animation: blink 1.2s steps(1) infinite;
     }}
-    @keyframes drawWave {{
-      to {{ stroke-dashoffset: 0; }}
-    }}
+    @keyframes drawWave {{ to {{ stroke-dashoffset: 0; }} }}
     @keyframes blink {{
       0%, 55% {{ opacity: 1; }}
       56%, 100% {{ opacity: 0.15; }}
     }}
     {reduced_motion_css()}
   </style>
-  <rect width="880" height="250" fill="{t['bg']}" />
+  <rect width="880" height="246" fill="{t['bg']}" />
   <g transform="translate(36, -6) scale(0.94)">
     {inner}
   </g>
@@ -283,197 +277,142 @@ def render_banner(theme_name: str) -> str:
 """
 
 
-def dot_leader(key: str, val: str, total_chars: int = 44) -> str:
-    pad = max(2, total_chars - len(key) - len(val))
-    return " " + ("." * pad) + " "
-
-
 def render_neofetch(theme_name: str, stats: dict) -> str:
-    """Minimal Andrew6rant-inspired dotted-leader neofetch with Avi-style line reveal."""
+    """Authentic terminal neofetch card: row-by-row ASCII mark + animated dotted-leader stats."""
     t = THEMES[theme_name]
-    w, h = 880, 198
+    w, h = 880, 342
     langs = ", ".join(stats["top_langs"][:4])
     recent = stats["recent_repo"]
 
-    left_rows = [
-        ("Studio", "Rythamo Studio (rythamo.com)"),
-        ("Focus", "Agent security, LLM cost cuts"),
-        ("Stack", langs),
-        ("Apps", "Think Tank, Rythamo Day, Zyro"),
-        ("Latest", f"{recent['name']} ({recent['pushed_at']})"),
-    ]
-    right_rows = [
-        ("Repos", f"{stats['repos']} public"),
-        ("Contribs", f"{stats['total_contributions']} (12m)"),
-        ("Commits", str(stats["commits"])),
-        ("PRs", str(stats["prs"])),
-        ("Streak", f"{stats['longest_streak']}d max / {stats['current_streak']}d active"),
-    ]
-
-    lines_svg = []
+    # Terminal ASCII column (prints row-by-row)
+    ascii_svg = []
     css_rules = []
+    for i, line in enumerate(ASCII_RY):
+        y = 98 + i * 16.5
+        delay = f"{i * 0.045:.3f}s"
+        cls = f"a{i}"
+        css_rules.append(f".{cls} {{ animation: typeRow 0.28s ease-out {delay} forwards; }}")
+        ascii_svg.append(
+            f'<text class="nf {cls}" x="136" y="{y:.1f}" text-anchor="middle" '
+            f'font-family="{FONT_MONO}" font-size="12.2" xml:space="preserve" fill="{t["ascii"]}">{esc(line)}</text>'
+        )
 
-    def emit_col(rows: list[tuple[str, str]], x: int, col_w: int, prefix: str, accent_keys: set[str]) -> None:
-        y0 = 66
-        step = 24
-        for i, (k, v) in enumerate(rows):
-            y = y0 + i * step
-            delay = f"{0.06 + i * 0.065:.3f}s"
-            cls = f"{prefix}{i}"
-            css_rules.append(f".{cls} {{ animation: rowIn 0.34s ease-out {delay} forwards; }}")
-            val_col = t["accent"] if k in accent_keys else t["fg"]
-            val_w = "600" if k in accent_keys else "400"
-            right_x = x + 388
-            # Clean dot leader that never touches long keys or long values
-            dot_start = x + 64
-            dot_end = right_x - (len(v) * 7.2) - 10
-            num_dots = max(2, int((dot_end - dot_start) / 6.7))
-            dots = "." * num_dots
-            lines_svg.append(
+    # Subtitle under ASCII mark
+    ascii_svg.append(
+        f'<text class="nf a13" x="136" y="318" text-anchor="middle" '
+        f'font-family="{FONT_MONO}" font-size="10.2" font-weight="600" letter-spacing="0.1em" fill="{t["ascii_accent"]}">&gt;_ RYTHAMO · 8055</text>'
+    )
+    css_rules.append(".a13 { animation: typeRow 0.35s ease-out 0.62s forwards; }")
+
+    # Right column dotted-leader neofetch rows
+    rows = [
+        ("header", "vishnu@rythamo.com", ""),
+        ("kv", "Studio", "Rythamo Studio (rythamo.com)"),
+        ("kv", "Role", "Founder &amp; Software Engineer"),
+        ("kv", "Focus", "Agent security, LLM cost cuts, SaaS rescue"),
+        ("kv", "Stack", langs),
+        ("kv", "Apps", "Think Tank, Rythamo Day, NewsGram, Zyro"),
+        ("kv", "Latest", f"{esc(recent['name'])} ({esc(recent['pushed_at'])})"),
+        ("header", "GitHub Stats", ""),
+        ("kv", "Repos", f"{stats['repos']} public"),
+        ("kv", "Contribs", f"{stats['total_contributions']} (last 12m)"),
+        ("kv", "Commits", f"{stats['commits']}"),
+        ("kv", "PRs", f"{stats['prs']}"),
+        ("kv", "Streak", f"{stats['longest_streak']}d longest / {stats['current_streak']}d active"),
+    ]
+
+    x_left = 292
+    x_right = 844
+    dot_x = 374
+    y = 70
+    row_svg = []
+    ri = 0
+    for kind, k, v in rows:
+        delay = f"{0.08 + ri * 0.045:.3f}s"
+        cls = f"r{ri}"
+        css_rules.append(f".{cls} {{ animation: slideIn 0.32s ease-out {delay} forwards; }}")
+        if kind == "header":
+            line_start = x_left + len(k) * 7.6 + 14
+            row_svg.append(
                 f'<g class="nf {cls}">'
-                f'<text x="{x}" y="{y}" font-family="{FONT_MONO}" font-size="11.5" font-weight="600" fill="{t["key"]}">{esc(k)}</text>'
-                f'<text x="{dot_start}" y="{y}" font-family="{FONT_MONO}" font-size="11" fill="{t["dots"]}">{dots}</text>'
-                f'<text x="{right_x}" y="{y}" text-anchor="end" font-family="{FONT_MONO}" font-size="11.5" font-weight="{val_w}" fill="{val_col}">{esc(v)}</text>'
+                f'<text x="{x_left}" y="{y}" font-family="{FONT_MONO}" font-size="11.8" font-weight="700" fill="{t["fg"]}">{k}</text>'
+                f'<line x1="{line_start:.1f}" y1="{y - 4}" x2="{x_right}" y2="{y - 4}" stroke="{t["border"]}" stroke-width="1" />'
                 f'</g>'
             )
+            y += 22
+        else:
+            plain_v = re.sub(r"&amp;", "&", v)
+            dot_end = x_right - (len(plain_v) * 7.1) - 10
+            num_dots = max(2, int((dot_end - dot_x) / 6.7))
+            dots = "." * num_dots
+            val_col = t["accent"] if k in {"Latest", "Contribs", "Streak"} else t["fg"]
+            val_w = "600" if k in {"Latest", "Contribs", "Streak"} else "400"
+            row_svg.append(
+                f'<g class="nf {cls}">'
+                f'<text x="{x_left}" y="{y}" font-family="{FONT_MONO}" font-size="11.4" font-weight="600" fill="{t["key"]}">{esc(k)}</text>'
+                f'<text x="{dot_x}" y="{y}" font-family="{FONT_MONO}" font-size="10.8" fill="{t["dots"]}">{dots}</text>'
+                f'<text x="{x_right}" y="{y}" text-anchor="end" font-family="{FONT_MONO}" font-size="11.4" font-weight="{val_w}" fill="{val_col}">{v}</text>'
+                f'</g>'
+            )
+            y += 19
+        ri += 1
 
-    emit_col(left_rows, x=28, col_w=52, prefix="l", accent_keys={"Latest"})
-    emit_col(right_rows, x=468, col_w=52, prefix="r", accent_keys={"Contribs", "Streak"})
+    # Authentic neofetch color palette swatches at bottom-right
+    swatches = []
+    sx0 = x_left
+    sy = 311
+    for i, col in enumerate(t["swatches"]):
+        swatches.append(f'<rect x="{sx0 + i * 24}" y="{sy}" width="20" height="10" rx="2" fill="{col}" />')
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="vishnu@rythamo.com profile stats">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="vishnu@rythamo terminal neofetch stats">
   <style>
     .nf {{ opacity: 0; }}
-    @keyframes rowIn {{
+    @keyframes typeRow {{
+      from {{ opacity: 0; transform: translateY(3px); }}
+      to {{ opacity: 1; transform: translateY(0); }}
+    }}
+    @keyframes slideIn {{
       from {{ opacity: 0; transform: translateX(-4px); }}
       to {{ opacity: 1; transform: translateX(0); }}
     }}
+    @keyframes cursorBlink {{
+      0%, 50% {{ opacity: 1; }}
+      51%, 100% {{ opacity: 0.15; }}
+    }}
+    .tcur {{ animation: cursorBlink 1.1s steps(1) infinite; }}
     {" ".join(css_rules)}
     {reduced_motion_css()}
   </style>
+
+  <!-- Terminal window shell -->
   <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t['surface']}" stroke="{t['border']}" stroke-width="1" />
-  <text x="28" y="32" font-family="{FONT_MONO}" font-size="12" font-weight="700" fill="{t['fg']}">vishnu<tspan fill="{t['accent']}">@</tspan>rythamo.com</text>
-  <line x1="168" y1="28" x2="416" y2="28" stroke="{t['border']}" stroke-width="1" />
-  <text x="468" y="32" font-family="{FONT_MONO}" font-size="12" font-weight="700" fill="{t['fg']}">github.stats</text>
-  <line x1="566" y1="28" x2="852" y2="28" stroke="{t['border']}" stroke-width="1" />
-  <line x1="440" y1="20" x2="440" y2="{h - 20}" stroke="{t['border']}" stroke-width="1" />
-  {"".join(lines_svg)}
-</svg>
-"""
+  <path d="M 0.5,10.5 Q 0.5,0.5 10.5,0.5 H {w - 10.5} Q {w - 0.5},0.5 {w - 0.5},10.5 V 34 H 0.5 Z" fill="{t['bar_bg']}" />
+  <line x1="0" y1="34" x2="{w}" y2="34" stroke="{t['border']}" stroke-width="1" />
 
+  <!-- Subtle monochrome window controls -->
+  <circle cx="20" cy="17" r="4.2" fill="{t['dot_win']}" />
+  <circle cx="36" cy="17" r="4.2" fill="{t['dot_win']}" />
+  <circle cx="52" cy="17" r="4.2" fill="{t['dot_win']}" />
 
-def bucket_level(count: int) -> int:
-    if count <= 0:
-        return 0
-    if count <= 2:
-        return 1
-    if count <= 5:
-        return 2
-    if count <= 9:
-        return 3
-    return 4
+  <!-- Terminal prompt title -->
+  <text x="72" y="21" font-family="{FONT_MONO}" font-size="11" fill="{t['muted']}">vishnu@rythamo: ~ $ <tspan fill="{t['fg']}" font-weight="600">neofetch</tspan></text>
+  <rect class="tcur" x="266" y="11.5" width="6.5" height="11" fill="{t['accent']}" />
+  <text x="{w - 20}" y="21" text-anchor="end" font-family="{FONT_MONO}" font-size="10" fill="{t['dim']}">updated {esc(stats['updated_at'])}</text>
 
+  <!-- Subtle vertical rule between ASCII mark and info -->
+  <line x1="268" y1="54" x2="268" y2="{h - 22}" stroke="{t['border']}" stroke-width="1" />
 
-def render_activity(theme_name: str, stats: dict) -> str:
-    """AviVashishta29-inspired animated 53-week contribution calendar + 12-month bars."""
-    t = THEMES[theme_name]
-    w, h = 880, 290
-    weeks = stats["weeks"][-53:]
-    palette = [t["empty"], t["h1"], t["h2"], t["h3"], t["h4"]]
-
-    cell = 12.6
-    gap = 3.2
-    pitch = cell + gap
-    grid_w = len(weeks) * pitch - gap
-    origin_x = (w - grid_w) / 2
-    origin_y = 44
-
-    rects = []
-    month_labels = []
-    last_month = ""
-    last_month_wi = -10
-    for wi, week in enumerate(weeks):
-        x = origin_x + wi * pitch
-        days = week["contributionDays"]
-        if days:
-            m = dt.datetime.strptime(days[0]["date"], "%Y-%m-%d").strftime("%b").upper()
-            if m != last_month and wi < len(weeks) - 2 and (wi - last_month_wi) >= 3:
-                month_labels.append(
-                    f'<text x="{x:.1f}" y="{origin_y - 9}" font-family="{FONT_MONO}" '
-                    f'font-size="8.6" font-weight="500" fill="{t["dim"]}" letter-spacing="0.06em">{m}</text>'
-                )
-                last_month = m
-                last_month_wi = wi
-        for di, day in enumerate(days):
-            y = origin_y + di * pitch
-            fill = palette[bucket_level(day["contributionCount"])]
-            wave = min(18, int((wi + di * 0.6) / 3.4))
-            rects.append(
-                f'<rect class="c d{wave}" x="{x:.1f}" y="{y:.1f}" width="{cell:.1f}" height="{cell:.1f}" '
-                f'rx="2.5" fill="{fill}"><title>{esc(day["date"])}: {day["contributionCount"]} contributions</title></rect>'
-            )
-
-    monthly = stats["monthly"]
-    max_val = max((v for _, v in monthly), default=1) or 1
-    peak_idx = max(range(len(monthly)), key=lambda i: monthly[i][1]) if monthly else 0
-    chart_x = origin_x
-    chart_w = grid_w
-    base_y = 258
-    max_bar_h = 54
-    slot = chart_w / max(len(monthly), 1)
-    bar_w = min(44.0, slot * 0.60)
-
-    bars = []
-    bar_css = []
-    for i, (label, val) in enumerate(monthly):
-        is_peak = i == peak_idx and val > 0
-        bh = max(3.0, (val / max_val) * max_bar_h) if val > 0 else 2.0
-        bx = chart_x + i * slot + (slot - bar_w) / 2
-        by = base_y - bh
-        fill = t["bar_peak"] if is_peak else t["bar"]
-        val_col = t["accent"] if is_peak else t["dim"]
-        bar_css.append(
-            f".b{i} {{ transform-origin: {bx + bar_w / 2:.1f}px {base_y}px; "
-            f"animation: grow 0.45s cubic-bezier(0.22, 1, 0.36, 1) {i * 0.04:.3f}s forwards; }}"
-        )
-        bars.append(
-            f'<g class="bar b{i}">'
-            f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bh:.1f}" rx="2.5" fill="{fill}"/>'
-            f'<text x="{bx + bar_w / 2:.1f}" y="{by - 6:.1f}" text-anchor="middle" font-family="{FONT_MONO}" '
-            f'font-size="8.8" font-weight="{"700" if is_peak else "500"}" fill="{val_col}">{val}</text>'
-            f'</g>'
-            f'<text x="{bx + bar_w / 2:.1f}" y="{base_y + 15}" text-anchor="middle" font-family="{FONT_MONO}" '
-            f'font-size="8.5" font-weight="{"700" if is_peak else "500"}" fill="{t["fg"] if is_peak else t["dim"]}">{label}</text>'
-        )
-
-    css_delays = " ".join(f".d{i} {{ animation-delay: {i * 0.028:.3f}s; }}" for i in range(19))
-    peak_label, peak_val = monthly[peak_idx] if monthly else ("—", 0)
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="GitHub contribution activity">
-  <style>
-    .c {{ opacity: 0; animation: pop 0.32s ease-out forwards; }}
-    .bar {{ transform: scaleY(0); opacity: 0; }}
-    @keyframes pop {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
-    @keyframes grow {{ from {{ transform: scaleY(0); opacity: 0; }} to {{ transform: scaleY(1); opacity: 1; }} }}
-    {css_delays}
-    {" ".join(bar_css)}
-    {reduced_motion_css()}
-  </style>
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{t['bg']}" stroke="{t['border']}" stroke-width="1" />
-  <text x="{origin_x:.1f}" y="22" font-family="{FONT_SANS}" font-size="12" font-weight="600" fill="{t['fg']}">Contribution activity</text>
-  <text x="{origin_x + grid_w:.1f}" y="22" text-anchor="end" font-family="{FONT_MONO}" font-size="10.2" fill="{t['muted']}">Longest streak <tspan fill="{t['fg']}" font-weight="600">{stats['longest_streak']}d</tspan> · Active <tspan fill="{t['accent']}" font-weight="600">{stats['current_streak']}d</tspan></text>
-  {"".join(month_labels)}
-  {"".join(rects)}
-  <line x1="{origin_x:.1f}" y1="174" x2="{origin_x + grid_w:.1f}" y2="174" stroke="{t['border']}" stroke-width="1" />
-  <text x="{origin_x:.1f}" y="192" font-family="{FONT_MONO}" font-size="9.2" fill="{t['dim']}">MONTHLY OUTPUT</text>
-  <text x="{origin_x + grid_w:.1f}" y="192" text-anchor="end" font-family="{FONT_MONO}" font-size="9.2" fill="{t['muted']}">Peak <tspan fill="{t['accent']}" font-weight="700">{peak_label} ({peak_val})</tspan> · Updated {esc(stats['updated_at'])}</text>
-  <line x1="{origin_x:.1f}" y1="{base_y}" x2="{origin_x + grid_w:.1f}" y2="{base_y}" stroke="{t['border']}" stroke-width="1" />
-  {"".join(bars)}
+  {"".join(ascii_svg)}
+  {"".join(row_svg)}
+  <g class="nf r{ri - 1}">
+    {"".join(swatches)}
+  </g>
 </svg>
 """
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate Rythamo8055 wavy banner, neofetch, and activity SVGs.")
+    parser = argparse.ArgumentParser(description="Generate Rythamo8055 wavy banner and terminal neofetch SVGs.")
     parser.add_argument("--stats-json", type=Path, help="Saved GraphQL JSON snapshot.")
     parser.add_argument("--repos-json", type=Path, help="Optional REST repos JSON.")
     args = parser.parse_args()
@@ -496,7 +435,6 @@ def main() -> int:
     for theme_name in ("dark", "light"):
         (CARDS_DIR / f"banner-{theme_name}.svg").write_text(render_banner(theme_name), encoding="utf-8")
         (CARDS_DIR / f"neofetch-{theme_name}.svg").write_text(render_neofetch(theme_name, stats), encoding="utf-8")
-        (CARDS_DIR / f"activity-{theme_name}.svg").write_text(render_activity(theme_name, stats), encoding="utf-8")
 
     print(f"Generated {len(list(CARDS_DIR.glob('*.svg')))} SVGs in {CARDS_DIR}")
     print(

@@ -7,7 +7,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./cards/neofetch-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./cards/neofetch-light.svg" />
-  <img src="./cards/neofetch-light.svg" alt="Vishnu Vardhan M (Rythamo8055) profile stats" width="100%" />
+  <img src="./cards/neofetch-light.svg" alt="Vishnu Vardhan M (Rythamo8055) terminal neofetch stats" width="100%" />
 </picture>
 
 <br />
@@ -34,16 +34,6 @@ I run **[Rythamo Studio](https://rythamo.com)**. We cut runaway LLM and SaaS bil
 - **[1mb-arcade](https://github.com/Rythamo8055/1mb-arcade)**: 100 arcade games compiled into one sub-1MB binary using C and raylib.
 - **[kinetic-typography-kit](https://github.com/Rythamo8055/kinetic-typography-kit)**: HTML canvas text overlays and dual-video text mattes composited with ffmpeg.
 - **[remotion-agent](https://github.com/Rythamo8055/remotion-agent)**: Remotion video creation agent split into 5 sub-agents.
-
----
-
-### Activity
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./cards/activity-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./cards/activity-light.svg" />
-  <img src="./cards/activity-light.svg" alt="53-week GitHub contribution calendar and monthly output chart for Vishnu Vardhan M (Rythamo8055)" width="100%" />
-</picture>
 
 ---
 
