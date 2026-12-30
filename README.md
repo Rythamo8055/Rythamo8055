@@ -26,13 +26,13 @@ I run **[Rythamo Studio](https://rythamo.com)**. We cut runaway LLM and SaaS bil
 
 | Product | What it does | Stack | Live |
 | :--- | :--- | :--- | :--- |
-| **[Rythamo Studio](https://rythamo.com)** | Agent security audits, LLM cost cuts, self-hosted ops stacks | TypeScript, Next.js | [rythamo.com](https://rythamo.com) |
-| **Think Tank Academy** | Client mobile app built and published on Google Play | Flutter, Android | [Case study](https://rythamo.com) |
-| **Rythamo Day** | Offline wellness journal with mood tracking and streaks | Flutter, Dart | [Google Play](https://play.google.com/store/apps/details?id=com.rythamo.journal.journal_app) |
-| **NewsGram · Ramannapalli** | Local village and community news Android app | Android, Realtime | [Google Play](https://play.google.com/store/apps/details?id=cc.rythamo.newsgram) |
-| **Zyro** | Offline habit tracker and task manager | Android | [Google Play](https://play.google.com/store/apps/details?id=com.pavanabharath.zyro) |
-| **Health Metro** | Healthcare connectivity web platform | Web | [healthmetro.in](https://healthmetro.in) |
-| **VALORIX Hackathon** | Website for a 24-hour national hackathon | Next.js | [hackvalorix.vercel.app](https://hackvalorix.vercel.app) |
+| **[Rythamo Studio](https://rythamo.com)** | Agent security audits, LLM cost cuts, self-hosted ops stacks | <img src="./cards/icons/typescript.svg" width="18" height="18" alt="TypeScript" title="TypeScript" />&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./cards/icons/nextjs-dark.svg" /><img src="./cards/icons/nextjs-light.svg" width="18" height="18" alt="Next.js" title="Next.js" /></picture> | [rythamo.com](https://rythamo.com) |
+| **Think Tank Academy** | Client mobile app built and published on Google Play | <img src="./cards/icons/flutter.svg" width="18" height="18" alt="Flutter" title="Flutter" />&nbsp;<img src="./cards/icons/android.svg" width="18" height="18" alt="Android" title="Android" /> | [Case study](https://rythamo.com) |
+| **Rythamo Day** | Offline wellness journal with mood tracking and streaks | <img src="./cards/icons/flutter.svg" width="18" height="18" alt="Flutter" title="Flutter" />&nbsp;<img src="./cards/icons/dart.svg" width="18" height="18" alt="Dart" title="Dart" /> | [Google Play](https://play.google.com/store/apps/details?id=com.rythamo.journal.journal_app) |
+| **NewsGram · Ramannapalli** | Local village and community news Android app | <img src="./cards/icons/android.svg" width="18" height="18" alt="Android" title="Android" /> | [Google Play](https://play.google.com/store/apps/details?id=cc.rythamo.newsgram) |
+| **Zyro** | Offline habit tracker and task manager | <img src="./cards/icons/android.svg" width="18" height="18" alt="Android" title="Android" /> | [Google Play](https://play.google.com/store/apps/details?id=com.pavanabharath.zyro) |
+| **Health Metro** | Healthcare connectivity web platform | <picture><source media="(prefers-color-scheme: dark)" srcset="./cards/icons/web-dark.svg" /><img src="./cards/icons/web-light.svg" width="18" height="18" alt="Web" title="Web" /></picture> | [healthmetro.in](https://healthmetro.in) |
+| **VALORIX Hackathon** | Website for a 24-hour national hackathon | <picture><source media="(prefers-color-scheme: dark)" srcset="./cards/icons/nextjs-dark.svg" /><img src="./cards/icons/nextjs-light.svg" width="18" height="18" alt="Next.js" title="Next.js" /></picture> | [hackvalorix.vercel.app](https://hackvalorix.vercel.app) |
 
 ### Systems & Open Source
 
