@@ -1,16 +1,18 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./cards/hero-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./cards/hero-light.svg" />
-  <img src="./cards/hero-light.svg" alt="Vishnu Vardhan M, Founder of Rythamo Studio" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="./cards/banner-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./cards/banner-light.svg" />
+  <img src="./cards/banner-light.svg" alt="Rythamo Studio: Software and App Engineering" width="100%" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./cards/neofetch-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./cards/neofetch-light.svg" />
+  <img src="./cards/neofetch-light.svg" alt="Vishnu Vardhan M (Rythamo8055) profile stats" width="100%" />
 </picture>
 
 <br />
 
 I run **[Rythamo Studio](https://rythamo.com)**. We cut runaway LLM and SaaS bills and lock down agent tool permissions on accounts our clients own. Outside client audits and migrations, I build Flutter apps for Google Play and small C/Rust desktop tools.
-
-<!-- NOW:START -->
-> **Latest push:** [`rythamo-studio`](https://api.github.com/repos/Rythamo8055/rythamo-studio) (TypeScript), 2026-12-30.
-<!-- NOW:END -->
 
 ---
 
