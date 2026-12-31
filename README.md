@@ -14,7 +14,22 @@
 
 <br />
 
-I run **[Rythamo Studio](https://rythamo.com)**. We cut runaway LLM and SaaS bills and lock down agent tool permissions on accounts our clients own. Outside client audits and migrations, I build Flutter apps for Google Play and small C/Rust desktop tools.
+I run **[Rythamo Studio](https://rythamo.com)**. We cut runaway LLM and SaaS bills and lock down agent tool permissions on accounts our clients own. Outside client audits and migrations, I contribute security/performance fixes to open-source AI and systems repos, build Flutter apps for Google Play, and ship small C/Rust tools.
+
+---
+
+### Open Source Contributions
+
+| Repo | Backing / Scale | PR(s) | What Changed | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **[AgentWorkforce/relay](https://github.com/AgentWorkforce/relay)** | YC F26 · Rust · 1.2k★ | [#2621](https://github.com/AgentWorkforce/relay/pull/2621) | Bound session-socket registration & credential lookup to one target instance (TOCTOU fix) | **Merged** (`<3h`) |
+| **[boracomet/gocker](https://github.com/boracomet/gocker)** | Go · container CLI | [#13](https://github.com/boracomet/gocker/pull/13), [#14](https://github.com/boracomet/gocker/pull/14), [#16](https://github.com/boracomet/gocker/pull/16), [#17](https://github.com/boracomet/gocker/pull/17) | Wildcard routing, `--json` CLI contracts, exit-code drift tests | **4 Merged** |
+| **[zzet/gortex](https://github.com/zzet/gortex)** | Go · code index | [#3487](https://github.com/zzet/gortex/pull/3487), [#3485](https://github.com/zzet/gortex/pull/3485) | Commit-layer reuse under wait; trigram demand on broad globs | **1 Merged · 1 Approved** |
+| **[HKUDS/LightRAG](https://github.com/HKUDS/LightRAG)** | Python · RAG | [#3538](https://github.com/HKUDS/LightRAG/pull/3538) | Documentation & warning-message fixes | **Merged** |
+| **[aaif-goose/goose](https://github.com/aaif-goose/goose)** | Block / LF AAIF · Rust · 58k★ | [#14659](https://github.com/aaif-goose/goose/pull/14659) | Gated raw `tool.call_json` telemetry behind `capture_message_content()` | Open · `31/31` CI green |
+| **[mcp-use/mcp-use](https://github.com/mcp-use/mcp-use)** | YC S25 · TS · 11k★ | [#3377](https://github.com/mcp-use/mcp-use/pull/3377) | Pruned unused OpenAPI `$defs` per tool (98%+ smaller `tools/list`) | Open · `4/4` CI green |
+| **[stigmer/stigmer](https://github.com/stigmer/stigmer)** | Cloud / Ent · TS | [#4399](https://github.com/stigmer/stigmer/pull/4399) | `onBeforeSend` pre-send secret-redaction hook for `AgentChat` | Open |
+| **[Pomerado/pomerado](https://github.com/Pomerado/pomerado)** | YC F26 · TS · 2k★ | [#1551](https://github.com/Pomerado/pomerado/pull/1551) | Optional total call deadline & shared retry budget across Guardian turns | Open |
 
 ---
 
